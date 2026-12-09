@@ -1,0 +1,22 @@
+# ===== 大型第三方源码（按需克隆，不纳入版本库）=====
+/vscode-src/
+
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
+*.vsix
+out/
+
+# ===== 下载/临时文件 =====
+winsdksetup.exe
+*.log
+sdk*.html
+install_sdk.cmd
+clean_install_sdk.cmd
+sdk_repair_official.cmd
+
+# ===== 系统 / IDE 隐藏目录 =====
+.codeartsdoer/
+.arts/
+.security/
+.vscode-test/

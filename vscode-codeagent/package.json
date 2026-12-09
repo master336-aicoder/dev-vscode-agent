@@ -1,0 +1,106 @@
+{
+  "name": "codeagent",
+  "displayName": "CodeAgent",
+  "description": "支持接入自主部署大模型的 VSCode AI 研发助手（CodeAgent）",
+  "version": "0.1.0",
+  "publisher": "codeagent",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "llm",
+    "private model",
+    "codeagent"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeagent.openChat",
+        "title": "CodeAgent: 打开对话"
+      },
+      {
+        "command": "codeagent.explainSelection",
+        "title": "CodeAgent: 解释选中代码"
+      },
+      {
+        "command": "codeagent.generateTests",
+        "title": "CodeAgent: 为选中代码生成单元测试"
+      },
+      {
+        "command": "codeagent.setApiKey",
+        "title": "CodeAgent: 设置 API Key"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codeagent.explainSelection",
+          "when": "editorHasSelection",
+          "group": "navigation@10"
+        },
+        {
+          "command": "codeagent.generateTests",
+          "when": "editorHasSelection",
+          "group": "navigation@11"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeAgent",
+      "properties": {
+        "codeagent.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:8000/v1",
+          "description": "大模型服务的 Base URL（OpenAI 兼容：如 vLLM / Ollama / LM Studio / 私有网关等自主部署服务）"
+        },
+        "codeagent.model": {
+          "type": "string",
+          "default": "",
+          "description": "模型名称（例如 qwen2.5-coder-32b-instruct）"
+        },
+        "codeagent.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "采样温度"
+        },
+        "codeagent.systemPrompt": {
+          "type": "string",
+          "default": "你是 CodeAgent，一名严谨、专业的软件研发助手。请用简体中文回答，代码需完整、可运行，并尽量给出关键说明。",
+          "description": "系统提示词"
+        },
+        "codeagent.apiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "API Key（可选）。建议使用命令 `CodeAgent: 设置 API Key` 存入系统安全存储，避免明文配置。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.4.5"
+  }
+}
