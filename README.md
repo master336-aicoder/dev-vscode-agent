@@ -251,3 +251,43 @@ CodeAgent/
 │  └─ dist/
 └─ （vscode-src/ 为按需克隆的 VS Code 源码，不纳入版本库）
 ```
+---
+
+## 七、本机实测编译记录（已验证通过）
+
+本次已在本机完整走通编译打包流程并成功产出安装包：
+
+- 编译结果：`vscode-win32-x64-min` 成功（`MIN_EXIT=0`），TypeScript 全量编译 0 错误；
+- 安装包产物：`vscode-src/.build/win32-x64/system-setup/VSCodeSetup.exe`（约 286 MB）；
+- 免安装运行目录：`VSCode-win32-x64/`（主程序 `Code - OSS.exe`）。
+
+编译过程中遇到并解决的关键问题（复现时参考）：
+
+1. **Windows SDK “幽灵安装”损坏**：注册表/MSI 显示 SDK 已安装，但 `C:\Program Files (x86)\Windows Kits\10` 文件缺失，导致 `error MSB8036: 找不到 Windows SDK 版本 10.0.26100.0`；VS Installer 与 winsdksetup 默认因“已安装”而跳过。
+   解决：下载官方 SDK 独立安装器并执行修复：
+
+   ```
+   curl -L -o winsdksetup.exe https://go.microsoft.com/fwlink/?linkid=2382321
+   winsdksetup.exe /repair /quiet /norestart
+   ```
+
+2. **`@vscode/deviceid` 编译报 `error MSB8040: 需要 Spectre 缓解库`**：本机未安装 Spectre 库组件。
+   解决：编辑该包 `binding.gyp`，移除 `"msvc_configuration_attributes": { "SpectreMitigation": "Spectre" }` 后重新 `node-gyp rebuild`。
+
+3. **`gulp-merge-json` 找不到（`ERR_MODULE_NOT_FOUND`）**：`build` 目录是独立的构建工具包（不在 `pnpm-workspace.yaml` 中）。
+   解决：进入 `build/` 目录单独执行 `pnpm install`。
+
+4. **打包报 `spawn signtool.exe ENOENT`**：签名工具不在 PATH。
+   解决：将 `C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64` 加入 PATH。
+
+5. **`rcedit` 处理 Linux `pty.node` 失败**：`patch` 任务的 `glob('**/*.node')` 误匹配了 node-pty 的 linux/darwin prebuilds（rcedit 只能处理 Windows PE）。
+   解决：修改 `build/gulpfile.vscode.ts` 中该 glob 的 `ignore`，排除 `**/prebuilds/linux*/**`、`**/prebuilds/darwin*/**`、`**/prebuilds/alpine*/**`。
+
+生成安装包命令：
+
+```
+corepack pnpm run gulp vscode-win32-x64-inno-updater
+corepack pnpm run gulp vscode-win32-x64-system-setup
+```
+
+产物：`vscode-src/.build/win32-x64/system-setup/VSCodeSetup.exe`

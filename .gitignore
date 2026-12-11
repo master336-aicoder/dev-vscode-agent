@@ -6,6 +6,9 @@ node_modules/
 dist/
 *.vsix
 out/
+out-*/
+/VSCode-win32-x64/
+/.build/
 
 # ===== 下载/临时文件 =====
 winsdksetup.exe
